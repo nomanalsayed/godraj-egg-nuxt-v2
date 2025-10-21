@@ -3,6 +3,8 @@ import { createBatchSchema } from './validators'
 
 const prisma = new PrismaClient()
 
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event)
   const { code, placementDate, initialFemale, initialMale, houseId } = createBatchSchema.parse(body)
 
   const batch = await prisma.batch.create({

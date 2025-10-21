@@ -1,0 +1,1 @@
+export { default } from "file:///Users/noman393/reactJs/godraj-egg-new/node_modules/@nuxt/vite-builder/dist/runtime/vite-node.mjs"
