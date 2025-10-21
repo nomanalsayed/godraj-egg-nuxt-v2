@@ -24,6 +24,9 @@ Sync Impact Report:
 - Migrations: Prisma migrate; never edit generated SQL by hand.
 - Seeding: idempotent seeds for demo data; separate seed files per domain.
 
+### Tailwind CSS
+- When using `@apply` in a `<style scoped>` block in a Vue component with Tailwind CSS v4 and Nuxt, you must add `@reference "tailwindcss";` to the first line of the style block.
+
 ### Data modeling
 - Core entities: Unit, House, Batch, WeeklyInput, ForecastEntry, StandardLIRM.
 - Dates are ISO (UTC) in DB; UI shows local (Asia/Dhaka).
