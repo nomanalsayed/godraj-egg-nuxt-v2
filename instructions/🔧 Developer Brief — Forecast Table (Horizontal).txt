@@ -1,0 +1,268 @@
+🔧 Developer Brief — Forecast Table (Horizontal)
+What this page does
+Shows dates as columns and ages (weeks) as rows.
+
+
+Two tables:
+
+
+Projected Stock (birds)
+
+
+Projected Eggs (per week)
+
+
+Egg production starts at week 26 (blank before week 26).
+
+
+Calculations run on the frontend; you can later swap in API data for the LIRM curve.
+
+
+Inputs (top controls)
+Placement Date (date)
+
+
+Total Weeks (default 65, can be more/less)
+
+
+Total Placed (birds)
+
+
+Standards Group (A/B, for future use—right now used to pick a mock curve)
+
+
+Formulas
+Weekly dates: date(col) = placementDate + 7*(colIndex) days
+
+
+Cumulative depletion: cumDepl(w) = Σ depletionPct(1..w)
+
+
+Livability: liv(w) = 100 − cumDepl(w)
+
+
+Projected stock: stock(w) = round(totalPlaced × liv(w) / 100)
+
+
+Eggs per week (from week 26):
+ eggs(w) = stock(w) × HE/W/B(w)
+ (HE/W/B is the standard hatching eggs per week per bird; in the demo it’s a smooth bell curve that starts at week 26)
+
+
+UX rules
+Ages (1..N) list down the rows.
+
+
+Each row shows the value only under its matching date column (one diagonal value per row).
+
+
+CSV export outputs both tables with the same date header.
+
+
+Keep cells blank before lay starts (week < 26) in the “Projected Eggs” table.
+
+
+What to wire later (optional)
+Replace the mock LIRM with:
+
+
+GET /standards/:group/weeks → returns weekly depletion%, HE/W/B, etc.
+
+
+GET /batches/:id → to prefill placement date & total placed
+
+
+
+✅ Code — pages/forecast/[batchId].vue (Nuxt 3 / Vue 3)
+Paste this file into your Nuxt app. It’s self-contained, uses Tailwind-style utility classes (but works fine without Tailwind too).
+<template>
+  <div class="p-6 space-y-6">
+    <header>
+      <h1 class="text-2xl font-semibold">Forecast — Horizontal Dates, Vertical Ages</h1>
+      <p class="text-sm text-gray-500">
+        Header = <b>Age</b> then weekly <b>dates as columns</b>. Ages are rows: 1, 2, 3… Eggs start at week 26.
+      </p>
+    </header>
+
+    <!-- Controls -->
+    <section class="border rounded-2xl p-4 grid gap-4 md:grid-cols-5">
+      <div>
+        <label class="block text-xs text-gray-600 mb-1">Placement Date</label>
+        <input v-model="placementDate" type="date" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs text-gray-600 mb-1">Total Weeks</label>
+        <input v-model.number="weeks" type="number" min="1" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs text-gray-600 mb-1">Total Placed (birds)</label>
+        <input v-model.number="totalPlaced" type="number" min="0" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs text-gray-600 mb-1">Standards Group</label>
+        <select v-model="stdGroup" class="w-full border rounded-lg px-3 py-2">
+          <option value="A">A</option>
+          <option value="B">B</option>
+        </select>
+      </div>
+      <div class="flex items-end gap-2">
+        <button class="rounded-xl bg-indigo-600 text-white px-4 py-2" @click="recalc">Recalculate</button>
+        <button class="rounded-xl border px-4 py-2" @click="exportCsv">Export Both Tables (CSV)</button>
+      </div>
+    </section>
+
+    <p class="text-xs text-gray-500 border rounded-2xl p-3">
+      Livability% = 100 − CumDepletion%. Projected Stock = TotalPlaced × Liv%/100.
+      Projected Eggs = Projected Stock × HE/W/B (standard). Eggs start at week 26.
+    </p>
+
+    <!-- Projected Stock -->
+    <section>
+      <h2 class="text-base font-semibold mb-2">Projected Stock (birds)</h2>
+      <div class="border rounded-2xl overflow-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="px-3 py-2 text-left">Age</th>
+              <th v-for="d in headerDates" :key="'s-'+d" class="px-3 py-2 text-right">{{ d }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in stockRows" :key="'sr-'+r.age" class="border-b">
+              <td class="px-3 py-2 font-medium">{{ r.age }}</td>
+              <td v-for="(cell, i) in r.cells" :key="'src-'+r.age+'-'+i" class="px-3 py-2 text-right">
+                <span v-if="cell !== ''">{{ formatInt(cell) }}</span>
+                <span v-else class="text-gray-300"> </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Projected Eggs -->
+    <section>
+      <h2 class="text-base font-semibold mb-2">Projected Eggs (per week)</h2>
+      <div class="border rounded-2xl overflow-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="px-3 py-2 text-left">Age</th>
+              <th v-for="d in headerDates" :key="'e-'+d" class="px-3 py-2 text-right">{{ d }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in eggsRows" :key="'er-'+r.age" class="border-b">
+              <td class="px-3 py-2 font-medium" :class="r.age === LAY_START_WEEK ? 'bg-amber-50' : ''">
+                {{ r.age }} <span v-if="r.age === LAY_START_WEEK" class="text-amber-600 text-xs">(Lay start)</span>
+              </td>
+              <td v-for="(cell, i) in r.cells" :key="'erc-'+r.age+'-'+i" class="px-3 py-2 text-right">
+                <span v-if="cell !== ''">{{ formatInt(cell) }}</span>
+                <span v-else class="text-gray-300"> </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+
+/** ---- constants ---- */
+const LAY_START_WEEK = 26
+
+/** ---- state ---- */
+const todayIso = new Date().toISOString().slice(0,10)
+const placementDate = ref<string>(todayIso)
+const weeks = ref<number>(65)
+const totalPlaced = ref<number>(9000)
+const stdGroup = ref<'A' | 'B'>('A')
+
+/** ---- helpers ---- */
+function addDays(iso: string, d: number) { const dt = new Date(iso); dt.setDate(dt.getDate() + d); return dt }
+function isoDate(d: Date) { return d.toISOString().slice(0,10) }
+function formatInt(n: number | string) {
+  const v = typeof n === 'string' ? Number(n) : n
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(v || 0)
+}
+
+/** ---- mock LIRM generator (replace with API later) ---- */
+type LirmWeek = { week:number; deplPct:number; hewb:number } // minimal fields we need
+function genLirm(group: 'A'|'B', n: number): LirmWeek[] {
+  const rows: LirmWeek[] = []
+  for (let w = 1; w <= n; w++) {
+    const grow = w < LAY_START_WEEK
+    const depl = grow ? 0.15 : 0.25 // weekly depletion %
+    // HE/W/B curve: 0 before lay; gentle bell after lay (peak ~6.5)
+    const hewb = w < LAY_START_WEEK ? 0 : Math.max(0, 6.5 - Math.pow((w - 30) / 14, 2))
+    rows.push({ week: w, deplPct: depl, hewb })
+  }
+  return rows
+}
+
+/** ---- derived data ---- */
+const headerDates = computed(() => {
+  const n = Math.max(1, weeks.value || 1)
+  return Array.from({ length: n }, (_, i) => isoDate(addDays(placementDate.value, i * 7)))
+})
+
+const stockRows = computed(() => {
+  const n = Math.max(1, weeks.value || 1)
+  const lirm = genLirm(stdGroup.value, n)
+  let cumDepl = 0
+  return Array.from({ length: n }, (_, row) => {
+    const age = row + 1
+    const std = lirm[row]
+    cumDepl += std.deplPct
+    const liv = Math.max(0, 100 - cumDepl)
+    const stock = Math.max(0, Math.round((totalPlaced.value || 0) * liv / 100))
+    // diagonal fill: only cell at same index
+    const cells = Array.from({ length: n }, (_, col) => (col === row ? stock : ''))
+    return { age, cells }
+  })
+})
+
+const eggsRows = computed(() => {
+  const n = Math.max(1, weeks.value || 1)
+  const lirm = genLirm(stdGroup.value, n)
+  let cumDepl = 0
+  return Array.from({ length: n }, (_, row) => {
+    const age = row + 1
+    const std = lirm[row]
+    cumDepl += std.deplPct
+    const liv = Math.max(0, 100 - cumDepl)
+    const stock = Math.max(0, Math.round((totalPlaced.value || 0) * liv / 100))
+    const eggs = age < LAY_START_WEEK ? 0 : stock * std.hewb
+    const cells = Array.from({ length: n }, (_, col) => (col === row ? (eggs ? Math.round(eggs) : '') : ''))
+    return { age, cells }
+  })
+})
+
+/** ---- actions ---- */
+function recalc() {
+  // Everything is reactive; this forces computed re-run (optional)
+  weeks.value = Math.max(1, Number(weeks.value || 1))
+}
+function exportCsv() {
+  const header = ['Age', ...headerDates.value].join(',')
+  const toCsv = (rows: { age:number; cells:(number|string)[] }[]) =>
+    rows.map(r => [r.age, ...r.cells.map(c => String(c).replace(/,/g, ''))].join(','))
+
+  const stock = ['Projected Stock', header, ...toCsv(stockRows.value), '']
+  const eggs  = ['Projected Eggs', header, ...toCsv(eggsRows.value)]
+  const csv = [...stock, ...eggs].join('\n')
+
+  const blob = new Blob([csv], { type: 'text/csv' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = 'forecast-horizontal.csv'; a.click()
+  URL.revokeObjectURL(url)
+}
+</script>
+
+
+

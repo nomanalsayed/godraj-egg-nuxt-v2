@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Unit {
+  id    String  @id @default(cuid())
+  name  String  @unique
+  houses House[]
+}
+
+model House {
+  id        String   @id @default(cuid())
+  name      String
+  capacity  Int
+  unit      Unit     @relation(fields: [unitId], references: [id])
+  unitId    String
+  batches   Batch[]
+}
+
+model Batch {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  placementDate DateTime
+  initialFemale Int
+  initialMale   Int
+  house         House    @relation(fields: [houseId], references: [id])
+  houseId       String
+  weeklyInputs  WeeklyInput[]
+  forecastEntries ForecastEntry[]
+}
+
+model WeeklyInput {
+  id          String   @id @default(cuid())
+  batch       Batch    @relation(fields: [batchId], references: [id])
+  batchId     String
+  weekNo      Int
+  date        DateTime
+  femaleAlive Int
+  maleAlive   Int
+  mortalities Int
+  remarks     String?
+
+  @@unique([batchId, weekNo])
+}
+
+model StandardLIRM {
+  id            String  @id @default(cuid())
+  ageWeeks      Int     @unique
+  livabilityPct Float
+  prodRatePct   Float
+}
+
+model ForecastEntry {
+  id          String   @id @default(cuid())
+  batch       Batch    @relation(fields: [batchId], references: [id])
+  batchId     String
+  ageWeeks    Int
+  date        DateTime
+  prodRatePct Float
+  eggs        Int
+
+  @@unique([batchId, ageWeeks])
+}
