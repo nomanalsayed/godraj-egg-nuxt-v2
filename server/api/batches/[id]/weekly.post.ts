@@ -1,7 +1,16 @@
 import { PrismaClient } from '@prisma/client'
-import { createWeeklyInputSchema } from '../validators'
+/// <reference types="nitro/virtual/imports" />
+import { createWeeklyInputSchema } from '~/server/validators'
+import type { H3Event } from 'h3'
+import { readBody, createError } from 'h3'
 
 const prisma = new PrismaClient()
+
+export default defineEventHandler(async (event: H3Event) => {
+  const params = event.context.params as { id: string }
+  const batchId = params?.id
+  if (!batchId) throw createError({ statusCode: 400, message: 'Missing batch ID' })
+  const body = await readBody(event)
 
   const { weekNo, date, femaleAlive, maleAlive, mortalities, remarks } = createWeeklyInputSchema.parse(body)
 
