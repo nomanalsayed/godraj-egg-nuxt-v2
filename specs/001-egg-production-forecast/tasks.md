@@ -62,7 +62,7 @@
 - [x] T029 [US4] Create API endpoint `GET /api/batches/:id/forecast` to fetch the forecast in `server/api/batches/[id]/forecast.get.ts`.
 - [x] T030 [US4] Create UI page `/pages/batches/[id]/forecast.vue` to display the forecast.
 - [x] T031 [US4] Create UI component `/components/ForecastTable.vue` for the horizontal, virtualized table.
-- [ ] T031a [US4] Implement "Export CSV" functionality in `/components/ForecastTable.vue`.
+- [x] T031a [US4] Implement "Export CSV" functionality in `/components/ForecastTable.vue`.
 
 ## Phase 7: User Story 5 - View Batch Summary (Priority: P2)
 
