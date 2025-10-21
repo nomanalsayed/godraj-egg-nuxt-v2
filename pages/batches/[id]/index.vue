@@ -419,7 +419,6 @@ export default {
 </script>
 
 <style lang="postcss">
-@reference "tailwindcss";
 .btn { @apply rounded-xl bg-indigo-600 text-white px-4 py-2 hover:bg-indigo-700 active:scale-[.99]; }
 .btn-secondary { @apply rounded-xl border px-4 py-2 hover:bg-gray-50; }
 .th { @apply px-3 py-2 text-xs font-semibold text-gray-700 border-b; }
