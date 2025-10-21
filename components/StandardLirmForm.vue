@@ -527,7 +527,7 @@ function resetForm() {
 }
 </script>
 
-<style>
+<style lang="postcss">
 .input {
   @apply w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-200;
 }

@@ -392,7 +392,7 @@ export default {
 }
 </script>
 
-<style>
+<style lang="postcss">
 .label { @apply block text-sm font-medium mb-1; }
 .input { @apply w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-200; }
 .input-sm { @apply py-1 text-sm; }
