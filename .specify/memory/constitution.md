@@ -12,6 +12,11 @@ Sync Impact Report:
 
 ## Core Principles
 
+### Project Directives:
+- Always read `/instructions` before planning or implementing any feature.
+- `/instructions` contains canonical developer briefs, formulas, and UX expectations.
+- If a spec conflicts with `/instructions`, the `/instructions` version wins.
+
 ### Engineering
 - Stack: Nuxt 3 (server routes under /server/api), Prisma ORM, SQLite (dev), Postgres (prod).
 - TypeScript everywhere. No `any`. Use strict mode.
