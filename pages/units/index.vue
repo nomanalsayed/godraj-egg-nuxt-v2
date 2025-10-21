@@ -8,7 +8,7 @@
     <div class="mt-8">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div v-for="unit in units" :key="unit.id" class="border rounded-2xl p-4">
-          <NuxtLink :to="`/units/${unit.id}`" class="font-semibold text-lg hover:underline">{{ unit.name }}</NuxtLink>
+          <NuxtLink :to="`/units/manage?id=${unit.id}`" class="font-semibold text-lg hover:underline">{{ unit.name }}</NuxtLink>
           <p class="text-sm text-gray-500">{{ unit.code }}</p>
         </div>
       </div>

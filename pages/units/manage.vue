@@ -191,7 +191,7 @@ interface UnitMetrics extends HouseMetrics {}
 
 const route = useRoute()
 const router = useRouter()
-const unitId = String(route.params.id || 'new')
+const unitId = String(route.query.id || 'new')
 
 const unitForm = reactive<Unit>({
   id: unitId,
