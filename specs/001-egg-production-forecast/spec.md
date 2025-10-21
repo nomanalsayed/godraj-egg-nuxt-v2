@@ -68,11 +68,21 @@ As an internal staff member, I need to generate and view a horizontal forecast t
 
 ---
 
+## Clarifications
+
+### Session 2025-10-21
+
+- Q: How should the system handle a `StandardLIRM` lookup for an age that is out of bounds? → A: Fail the forecast generation with an error.
+- Q: What should be displayed in the forecast table for weeks where there is no `WeeklyInput` and no `StandardLIRM` data? → A: Display "N/A" or a similar indicator.
+- Q: How far in the future should a user be allowed to create a `WeeklyInput`? → A: 1 week from current date.
+
+---
+
 ### Edge Cases
 
--   What happens when a user tries to create a `WeeklyInput` for a week that is far in the future?
--   How does the system handle a `StandardLIRM` lookup for an age that is out of bounds?
--   What is displayed in the forecast table for weeks where there is no `WeeklyInput` and no `StandardLIRM` data?
+-   The system MUST prevent the creation of `WeeklyInput` records for a week that is more than 1 week in the future from the current date.
+-   The system MUST fail the forecast generation with an error if a `StandardLIRM` lookup is attempted for an age that is out of bounds.
+-   The forecast table MUST display "N/A" or a similar indicator for weeks where there is no `WeeklyInput` and no `StandardLIRM` data.
 -   How are empty states handled for lists (Units, Houses, Batches)?
 
 ## Requirements *(mandatory)*
@@ -93,6 +103,9 @@ As an internal staff member, I need to generate and view a horizontal forecast t
 -   **FR-012**: The system MUST provide a paginated list of all batches with filtering options.
 -   **FR-013**: All CRUD operations MUST complete without requiring a full page reload.
 -   **FR-014**: The system MUST display human-readable error messages.
+-   **FR-015**: The system MUST fail the forecast generation with an error if a `StandardLIRM` lookup is attempted for an age that is out of bounds.
+-   **FR-016**: The forecast table MUST display "N/A" or a similar indicator for weeks where there is no `WeeklyInput` and no `StandardLIRM` data.
+-   **FR-017**: The system MUST prevent the creation of `WeeklyInput` records for a week that is more than 1 week in the future from the current date.
 
 ### Key Entities *(include if feature involves data)*
 
