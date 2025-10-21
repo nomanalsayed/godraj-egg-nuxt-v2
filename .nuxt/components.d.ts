@@ -16,6 +16,7 @@ type LazyComponent<T> = DefineComponent<HydrationStrategies, {}, {}, {}, {}, {},
 
 export const DataTable: typeof import("../components/DataTable.vue")['default']
 export const ForecastTable: typeof import("../components/ForecastTable.vue")['default']
+export const StandardLirmForm: typeof import("../components/StandardLirmForm.vue")['default']
 export const SummaryCards: typeof import("../components/SummaryCards.vue")['default']
 export const FormsTextInput: typeof import("../components/forms/TextInput.vue")['default']
 export const NuxtWelcome: typeof import("../node_modules/nuxt/dist/app/components/welcome.vue")['default']
@@ -43,6 +44,7 @@ export const Body: typeof import("../node_modules/nuxt/dist/head/runtime/compone
 export const NuxtIsland: typeof import("../node_modules/nuxt/dist/app/components/nuxt-island")['default']
 export const LazyDataTable: LazyComponent<typeof import("../components/DataTable.vue")['default']>
 export const LazyForecastTable: LazyComponent<typeof import("../components/ForecastTable.vue")['default']>
+export const LazyStandardLirmForm: LazyComponent<typeof import("../components/StandardLirmForm.vue")['default']>
 export const LazySummaryCards: LazyComponent<typeof import("../components/SummaryCards.vue")['default']>
 export const LazyFormsTextInput: LazyComponent<typeof import("../components/forms/TextInput.vue")['default']>
 export const LazyNuxtWelcome: LazyComponent<typeof import("../node_modules/nuxt/dist/app/components/welcome.vue")['default']>
