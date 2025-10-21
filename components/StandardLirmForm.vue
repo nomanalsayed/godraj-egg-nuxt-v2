@@ -528,7 +528,6 @@ function resetForm() {
 </script>
 
 <style lang="postcss" scoped>
-@reference "tailwindcss";
 .input {
   @apply w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-200;
 }

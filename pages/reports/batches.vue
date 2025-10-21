@@ -447,7 +447,6 @@ export default {
 </script>
 
 <style lang="postcss" scoped>
-@reference "tailwindcss";
 .label { @apply block text-sm font-medium mb-1; }
 .input { @apply w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-200; }
 .btn { @apply rounded-xl bg-indigo-600 text-white px-4 py-2 hover:bg-indigo-700 active:scale-[.99]; }

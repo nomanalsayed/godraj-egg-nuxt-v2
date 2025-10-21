@@ -27,7 +27,6 @@ const houses = reactive([
 </script>
 
 <style scoped>
-@reference "tailwindcss";
 .btn {
   @apply rounded-xl bg-indigo-600 text-white px-4 py-2 hover:bg-indigo-700 active:scale-[.99];
 }
